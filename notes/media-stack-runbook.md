@@ -6,7 +6,7 @@ The active host is NUC node `pve-nuc`. From the retired Lenovo workspace, run Pr
 
 ## Architecture
 
-- CT `104`: active Jellyfin server at `http://192.168.1.191:8096`
+- CT `104`: active Jellyfin server at `http://192.168.1.219:8096`
 - CT `106`: Docker Compose media-services and FileBrowser Quantum host at `192.168.1.197`
 - CT `107`: Tailscale subnet router for remote access to `192.168.1.0/24`
 - Shared host storage: `/mnt/proxmox-usb-backup/media-stack`
@@ -62,7 +62,6 @@ Inside CT `106`:
 /data/library/tv
 /data/downloads
 /backups/guest-dumps
-/backups/media-library-current
 /opt/media-stack/docker-compose.yml
 /opt/media-stack/filebrowser.env
 /opt/media-stack/vpn.env
@@ -70,7 +69,7 @@ Inside CT `106`:
 
 ## Daily Operations
 
-- Jellyfin: `http://192.168.1.191:8096`
+- Jellyfin: `http://192.168.1.219:8096`
 - Jellyseerr: `http://192.168.1.197:5055`
 - Radarr: `http://192.168.1.197:7878`
 - Sonarr: `http://192.168.1.197:8989`
@@ -81,12 +80,14 @@ Inside CT `106`:
 
 Use Jellyseerr as the main request/search UI. Radarr and Sonarr manage movies and TV. Prowlarr manages lawful/public-domain/owned-media sources and syncs them to Radarr/Sonarr. qBittorrent is the download client.
 
-Use FileBrowser Quantum for LAN-only file browsing. The admin account can manage users and write to the media library because `/data/library` is mounted read-write. The viewer account is non-admin and defaults to media-library read/download access only. Backup sources are mounted read-only into CT `106` and are not default-enabled for standard users:
+Use FileBrowser Quantum for LAN-only file browsing. The admin account can manage users and write to the media library because `/data/library` is mounted read-write. The viewer account is non-admin and defaults to media-library read/download access only. The Proxmox guest-backup source is mounted read-only into CT `106` and is not default-enabled for standard users:
 
 - `/backups/guest-dumps`: Proxmox guest backup archives from `/mnt/proxmox-usb-backup/dump`
-- `/backups/media-library-current`: media-library file-backup snapshot currently mounted from `/mnt/proxmox-usb-backup/file-backups/srv-media-stack/snapshots/20260603-015205/library`
 
-Proxmox rejects bind mounts through the `current` symlink, so the media-library backup browse mount uses the resolved snapshot directory. To browse a newer snapshot, update CT `106` `mp2` to the new resolved `current/library` target and restart CT `106`.
+Media-library file-backup snapshots stay on the host under
+`/mnt/proxmox-usb-backup/file-backups/srv-media-stack/current`. Do not mount a
+dated snapshot directory into CT `106`: retention can remove it and block CT
+startup. Inspect or restore snapshots from the host path instead.
 
 Do not expose FileBrowser Quantum through router port forwards. Use Tailscale for remote private access.
 
@@ -262,7 +263,7 @@ When moving from the current HDD to a larger disk or NAS:
   calendar-year seasons. Keep the series type set to `Daily`, then monitor the
   intended air-date range directly in Sonarr; standard-series parsing rejects
   date-named releases such as `Jeopardy.YYYY.MM.DD`.
-- If FileBrowser cannot see backups, verify CT `106` has `/backups/guest-dumps` and `/backups/media-library-current`; both should be read-only.
+- If FileBrowser cannot see guest backups, verify CT `106` has the read-only `/backups/guest-dumps` mount.
 - If qBittorrent login fails, check its container logs for the temporary password, then set a permanent password in the UI.
 - If qBittorrent has no internet after VPN activation, check Gluetun first: `pct exec 106 -- bash -lc 'cd /opt/media-stack && docker compose logs --tail=200 gluetun'`.
 - If qBittorrent can download but has poor peer connectivity, verify the VPN provider has a forwarded port and that qBittorrent is listening on that same port. Check Gluetun's port-forwarding logs and compare `/data/config/gluetun/forwarded_port` with qBittorrent's `Session\Port`.

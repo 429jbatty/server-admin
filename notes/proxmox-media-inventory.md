@@ -65,7 +65,7 @@ Startup order for active guests:
 - Container: CT `104`
 - OS: Ubuntu 24.04
 - Jellyfin: `10.11.8`
-- URL: `http://192.168.1.191:8096`
+- URL: `http://192.168.1.219:8096`
 - Service: `jellyfin.service`, enabled and active at inspection time
 - Hardware devices configured:
   - `/dev/dri/renderD128`
@@ -84,8 +84,10 @@ Startup order for active guests:
 - CT `106` mount target: `/data`
 - CT `106` backup browse mounts:
   - `/backups/guest-dumps` from `/mnt/proxmox-usb-backup/dump`, read-only
-  - `/backups/media-library-current` from `/mnt/proxmox-usb-backup/file-backups/srv-media-stack/snapshots/20260603-015205/library`, read-only
 - `/mnt/proxmox-usb-backup/media-stack` is the live media stack path. The host file-backup timer still snapshots it into `/mnt/proxmox-usb-backup/file-backups/srv-media-stack`; because this is the same physical HDD, those snapshots are useful for accidental-change rollback but are not a separate disk backup.
+- Media-library snapshots are intentionally not bind-mounted into CT `106`:
+  their dated paths are eligible for retention pruning, which would otherwise
+  prevent the container from starting.
 - `/dev/net/tun` passthrough configured for Gluetun.
 
 ## Remote Access Target
@@ -94,10 +96,14 @@ Startup order for active guests:
 - Hostname: `remote-access`
 - LAN IP: `192.168.1.198`
 - Purpose: Tailscale subnet router for remote access to the home LAN.
-- Advertised route: `192.168.1.0/24`
+- Advertised route: `192.168.1.0/24` (requires Tailscale admin-console approval)
 - `/dev/net/tun` passthrough configured.
 - IP forwarding configured inside the container.
 - Tailscale is authenticated with identity `100.103.90.53`; verify route approval from a remote client when troubleshooting.
+- SSH clients on the tailnet can use a local `nuc-tailscale` alias targeting
+  the NUC's direct Tailscale address, `100.93.67.70`; it reuses the existing
+  `pve-nuc` SSH host-key identity. This is independent of the CT `107` subnet
+  route.
 
 ## Monitoring Target
 
@@ -129,7 +135,7 @@ Startup order for active guests:
 | Proxmox Metrics Exporter | 9108 | `http://192.168.1.184:9108/metrics/homelab` | LAN-only host/guest resource metrics for Home Assistant |
 | Proxmox node_exporter | 9100 | `http://192.168.1.184:9100/metrics` | LAN-only Prometheus host metrics for Grafana |
 | AdGuard Home | 80 | `http://192.168.1.189` | LAN DNS filtering |
-| Jellyfin | 8096 | `http://192.168.1.191:8096` | Existing media server in CT 104 |
+| Jellyfin | 8096 | `http://192.168.1.219:8096` | Existing media server in CT 104 |
 | Jellyseerr | 5055 | `http://192.168.1.197:5055` | Request/search UI |
 | Radarr | 7878 | `http://192.168.1.197:7878` | Movie library management |
 | Sonarr | 8989 | `http://192.168.1.197:8989` | TV library management |

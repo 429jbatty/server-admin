@@ -9,7 +9,7 @@ Use this skill for changes to the Proxmox media automation setup in `/root/serve
 
 ## Ground Truth
 
-- Active Jellyfin is CT `104`, Ubuntu 24.04, URL `http://192.168.1.191:8096`.
+- Active Jellyfin is CT `104`, Ubuntu 24.04, URL `http://192.168.1.219:8096`.
 - CT `103` is a stale Jellyfin candidate. Do not delete, repurpose, or rely on it unless the user explicitly asks.
 - Media services live in CT `106`, hostname `media-stack`.
 - Shared host path is `/mnt/proxmox-usb-backup/media-stack`.

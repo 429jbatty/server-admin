@@ -59,13 +59,16 @@ The backup script uses SQLite's `.backup` command inside CT `105`, verifies the 
 
 Albumary database-only backups are kept for 30 days by default. These backups make single-service recovery easier, but they live on the same USB disk as the Proxmox guest backups and are not a separate off-machine disaster backup.
 
-FileBrowser Quantum in CT `106` exposes only selected backup views:
+FileBrowser Quantum in CT `106` exposes the Proxmox guest backup archives:
 
 - Proxmox guest backup archives from `/mnt/proxmox-usb-backup/dump`, mounted read-only at `/backups/guest-dumps`.
-- The media-library backup currently exposed to FileBrowser is resolved from `/mnt/proxmox-usb-backup/file-backups/srv-media-stack/snapshots/20260603-015205/library`, mounted read-only at `/backups/media-library-current`.
 
-These sources are intended for the FileBrowser admin account only. The root-only `host-config` archives are deliberately not mounted into FileBrowser because they may contain sensitive operational material.
-Proxmox does not accept the `current` symlink as the bind-mount source, so refresh CT `106` `mp2` after a newer file-backup snapshot should be browsed.
+The guest backup source is intended for the FileBrowser admin account only. The
+root-only `host-config` archives are deliberately not mounted into FileBrowser
+because they may contain sensitive operational material. Do not bind-mount a
+dated file-backup snapshot into CT `106`: retention can prune it and prevent the
+container from starting. Restore or inspect media snapshots from the host path
+through the stable `current` symlink instead.
 
 ## Useful Checks
 

@@ -41,6 +41,10 @@ rsync "${rsync_args[@]}" "${SOURCE_DIR}" "${PARTIAL_DIR}/"
 
 mv "${PARTIAL_DIR}" "${SNAPSHOT_DIR}"
 trap - EXIT
+# rsync -a preserves the source root directory's mtime. Mark the completed
+# snapshot with its creation time so retention does not immediately prune it
+# when the source directory itself is older than KEEP_DAYS.
+touch "${SNAPSHOT_DIR}"
 ln -sfn "snapshots/${STAMP}" "${BACKUP_ROOT}/current.new"
 mv -Tf "${BACKUP_ROOT}/current.new" "${CURRENT_LINK}"
 

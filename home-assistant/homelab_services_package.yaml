@@ -46,7 +46,7 @@ binary_sensor:
   - platform: rest
     name: "Homelab Jellyfin"
     unique_id: homelab_jellyfin_status
-    resource: "http://192.168.1.191:8096"
+    resource: "http://192.168.1.219:8096"
     method: GET
     timeout: 5
     scan_interval: 60

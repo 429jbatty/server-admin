@@ -41,7 +41,7 @@ This repo is the source of truth for non-secret operational memory. Future agent
 - Run `git diff --check`.
 - Review the diff for secrets and accidental generated noise.
 - Confirm docs agree on core ground truth:
-  - Active Jellyfin: CT `104`, `192.168.1.191:8096`.
+  - Active Jellyfin: CT `104`, `192.168.1.219:8096`.
   - Media stack: CT `106`, `192.168.1.197`.
   - Tailscale subnet router: CT `107`, `192.168.1.198`.
   - Shared media host path: `/mnt/proxmox-usb-backup/media-stack`.

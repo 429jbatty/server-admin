@@ -17,7 +17,9 @@ Use this skill for work on the active Intel NUC Proxmox host rather than the ret
 
 ## Access And Last-Known State
 
-- SSH alias: `pve-nuc`
+- LAN SSH alias: `pve-nuc`
+- Direct-Tailscale SSH alias: `nuc-tailscale` (targets `100.93.67.70` and
+  shares the `pve-nuc` host-key identity)
 - Last-known hostname and Proxmox node: `pve-nuc`
 - Last-known production LAN address: `192.168.1.184/24`
 - Last-known bridge: `vmbr0`, with bridge port `nic0`
@@ -46,8 +48,12 @@ These are orientation facts, not current truth. Reverify before acting.
 ssh pve-nuc hostnamectl
 ssh pve-nuc pveversion -v
 ssh pve-nuc pvesm status
+ssh nuc-tailscale hostnamectl
 ```
 
+- Use `nuc-tailscale` from a Tailscale-connected client for direct private host
+  administration. CT `107` separately advertises `192.168.1.0/24` for access
+  to existing LAN service addresses; neither path is publicly exposed.
 - SSH requires host network access from this environment. If a sandboxed attempt fails due network restrictions, rerun with the required escalation; do not reinterpret that failure as a NUC failure.
 - Prefer one clear remote command per invocation. Use a remote shell only when the command genuinely requires pipes, expansion, or directory changes.
 - Avoid nested `ssh pve-nuc bash -lc "..."` quoting when a simple SSH command or stdin pipe can perform the operation. Nested quoting was reparsed unexpectedly during the HDD fstab setup even though the append portion still succeeded.

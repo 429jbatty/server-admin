@@ -4,7 +4,7 @@ Do not store real secrets in this repository.
 
 ## Jellyfin
 
-- URL: `http://192.168.1.191:8096`
+- URL: `http://192.168.1.219:8096`
 - Admin user: document outside this repo
 - API key: document outside this repo
 
@@ -12,7 +12,7 @@ Do not store real secrets in this repository.
 
 - Initial admin account: create in the web UI
 - Jellyfin connection:
-  - Server URL: `http://192.168.1.191:8096`
+  - Server URL: `http://192.168.1.219:8096`
   - API key: store outside this repo
 - Radarr API key: store outside this repo
 - Sonarr API key: store outside this repo

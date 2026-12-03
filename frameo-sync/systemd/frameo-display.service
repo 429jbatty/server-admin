@@ -1,0 +1,11 @@
+[Unit]
+Description=Private virtual display for the Frameo browser
+
+[Service]
+User=frameosync
+Group=frameosync
+UMask=0077
+ExecStartPre=/opt/frameo-sync/venv/bin/python /opt/frameo-sync/app/scripts/server_xauthority.py
+ExecStart=/usr/bin/Xvfb :99 -screen 0 1440x1000x24 -nolisten tcp -auth /var/lib/frameo-sync/browser/Xauthority
+ExecStartPost=/bin/sh -c 'for attempt in 1 2 3 4 5; do test -S /tmp/.X11-unix/X99 && exit 0; sleep 1; done; exit 1'
+NoNewPrivileges=true

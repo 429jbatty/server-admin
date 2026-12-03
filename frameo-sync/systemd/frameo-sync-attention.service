@@ -1,0 +1,13 @@
+[Unit]
+Description=Pause Frameo sync after a failed or blocked run
+
+[Service]
+Type=oneshot
+User=frameosync
+Group=frameosync
+UMask=0077
+ExecStart=/usr/bin/python3 /opt/frameo-sync/app/scripts/server_attention.py
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/frameo-sync

@@ -47,6 +47,8 @@ Last updated: 2026-06-14 11:12 CDT
 | 106 | LXC | `media-stack` | running | Docker Compose media automation stack, IP `192.168.1.197` |
 | 107 | LXC | `remote-access` | running | Tailscale subnet-router target, IP `192.168.1.198`; authenticated, verify route approval from a remote client when troubleshooting |
 | 108 | LXC | `monitoring` | running | Grafana, Prometheus, Uptime Kuma, and Proxmox exporter, IP `192.168.1.200` |
+| 109 | LXC | `albumary-observability` | running | Loki log-storage target, IP `192.168.1.201` |
+| 110 | LXC | `frameo-sync` | running | Google Photos-to-Frameo reconciliation worker; DHCP address currently `192.168.1.220`; no LAN-facing application port |
 
 Startup order for active guests:
 
@@ -59,6 +61,10 @@ Startup order for active guests:
 | 50 | CT `107` Tailscale subnet router | 15s | Restore private remote access. |
 | 60 | CT `106` media stack | 45s | Give network and USB-backed media mounts time to settle. |
 | 90 | CT `108` monitoring | 20s | Start observability last so it sees recovered services. |
+
+CT `110` Frameo Sync has `onboot: 1` but no explicit `startup:` setting. Its
+enabled application timer starts its first run five minutes after the container
+boots; see `notes/frameo-sync-runbook.md`.
 
 ## Active Jellyfin
 
@@ -104,6 +110,25 @@ Startup order for active guests:
   the NUC's direct Tailscale address, `100.93.67.70`; it reuses the existing
   `pve-nuc` SSH host-key identity. This is independent of the CT `107` subnet
   route.
+
+## Frameo Sync Target
+
+- Container ID: CT `110`
+- Hostname: `frameo-sync`
+- LAN IP: DHCP, currently `192.168.1.220`
+- Purpose: reconcile one configured private Google Photos album with the
+  explicitly paired Frameo frame while preserving application ownership state.
+- OS: unprivileged Debian LXC with nesting enabled; 2 cores, 4 GiB RAM, 1 GiB
+  swap, and a 16 GiB `local-lvm` root disk.
+- Runtime path: `/opt/frameo-sync`; private mutable state is under
+  `/var/lib/frameo-sync` and must never be copied into Git.
+- `frameo-sync.timer` is enabled and active. It starts five minutes after boot
+  and then schedules the sync service 15 minutes after each completed run,
+  with up to 30 seconds of randomized delay.
+- The container exposes no LAN-facing web application. Chromium's debugging
+  listener is loopback-only and is not a dashboard service.
+- See `notes/frameo-sync-runbook.md` for verification, recovery, and secret
+  boundaries.
 
 ## Monitoring Target
 

@@ -1,6 +1,6 @@
 # Homelab Overview
 
-Last verified: 2026-06-14 11:12 CDT
+Last verified: 2026-12-02 CDT
 
 This repo is the canonical documentation home for the Proxmox home server. Use it as the first stop for understanding what exists, what should be running, and which files need updates when the server changes.
 
@@ -16,15 +16,17 @@ This repo is the canonical documentation home for the Proxmox home server. Use i
 - Media stack: CT `106`, LAN `192.168.1.197`, Docker Compose host for Jellyseerr, Radarr, Sonarr, Prowlarr, qBittorrent, FileBrowser Quantum, Bazarr, FlareSolverr, and Gluetun.
 - Remote access: CT `107`, LAN `192.168.1.198`, Tailscale subnet router for `192.168.1.0/24`.
 - Monitoring: CT `108`, LAN `192.168.1.200`, Docker Compose host for Grafana, Prometheus, Uptime Kuma, and the Proxmox exporter.
+- Frameo Sync: CT `110`, DHCP address currently `192.168.1.220`, dedicated Google Photos-to-Frameo reconciliation worker with no LAN-facing application port.
 
 Live state observed during the last verification:
 
 - VM `100` is running.
-- CTs `102`, `104`, `105`, `106`, `107`, and `108` are running.
+- CTs `102`, `104`, `105`, `106`, `107`, `108`, `109`, and `110` are running.
 - Reference CT `101` and stale CT `103` are stopped.
-- Active guests have `onboot: 1` with explicit startup ordering for reboot
-  recovery: CT `102`, VM `100`, CT `104`, CT `105`, CT `107`, CT `106`, then
-  CT `108`.
+- VM `100` and CTs `102`, `104`, `105`, `106`, `107`, `108`, `109`, and `110`
+  have `onboot: 1`. Explicit startup ordering covers CT `102`, VM `100`, CT
+  `104`, CT `105`, CT `107`, CT `106`, then CT `108`; CTs `109` and `110` use
+  their own configured/default startup behavior.
 - Proxmox `watchdog-mux` is active and configured to load `wdat_wdt` from
   `/etc/default/pve-ha-manager` on next startup. Current HA resource list is
   empty; this host is not configured for multi-node HA failover.
@@ -40,6 +42,8 @@ Live state observed during the last verification:
 - Albumary SQLite backups: `/mnt/proxmox-usb-backup/albumary-sqlite`.
 
 See `notes/proxmox-media-inventory.md` for current guest, storage, mount, and service details. See `notes/media-stack-runbook.md` before changing Jellyfin, media services, Docker Compose, media storage, VPN routing, or FileBrowser.
+See `notes/frameo-sync-runbook.md` before changing the Frameo sync container,
+its timer, browser session, or private synchronization state.
 
 ## Access Model
 

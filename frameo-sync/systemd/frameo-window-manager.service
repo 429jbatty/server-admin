@@ -1,0 +1,12 @@
+[Unit]
+Description=Window manager for interactive Frameo browser login
+Requires=frameo-display.service
+After=frameo-display.service
+
+[Service]
+User=frameosync
+Group=frameosync
+Environment=DISPLAY=:99
+Environment=XAUTHORITY=/var/lib/frameo-sync/browser/Xauthority
+ExecStart=/usr/bin/openbox --sm-disable
+NoNewPrivileges=true

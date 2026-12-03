@@ -12,6 +12,7 @@ Do not store secrets here. Use placeholders, `.example` files, and pointer docs 
 - Future-work queue: `TODO.md`
 - Proxmox guest and service inventory: `notes/proxmox-media-inventory.md`
 - Media stack runbook: `notes/media-stack-runbook.md`
+- Frameo sync runbook: `notes/frameo-sync-runbook.md`
 - Backup and restore runbook: `notes/homelab-backup-runbook.md`
 - Secret pointer checklist: `notes/media-stack-credentials.md`
 
@@ -23,6 +24,7 @@ Do not store secrets here. Use placeholders, `.example` files, and pointer docs 
 - Proxmox/media inventory and live storage notes: `notes/proxmox-media-inventory.md`
 - Operational runbooks: `notes/*-runbook.md`
 - Desired non-secret media stack config: `media-stack/`
+- Frameo systemd unit and timer sources: `frameo-sync/systemd/`
 - Home Assistant dashboard/package sources: `home-assistant/`
 - Host and service scripts: `scripts/`
 - Systemd unit and timer sources: `systemd/`

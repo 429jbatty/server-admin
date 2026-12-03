@@ -1,0 +1,32 @@
+[Unit]
+Description=Reconcile the configured Google Photos album with its owned Frameo photos
+Wants=network-online.target
+Requires=frameo-browser.service
+After=network-online.target frameo-browser.service
+OnFailure=frameo-sync-attention.service
+
+[Service]
+Type=oneshot
+User=frameosync
+Group=frameosync
+WorkingDirectory=/opt/frameo-sync/app
+Environment=FRAMEO_SYNC_HOME=/var/lib/frameo-sync
+Environment=SE_AVOID_STATS=true
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+Environment=CHROME_BINARY=/usr/bin/chromium
+Environment=CHROMEDRIVER=/usr/bin/chromedriver
+UMask=0077
+ExecCondition=/usr/bin/test ! -e /var/lib/frameo-sync/needs-attention
+ExecStartPre=/usr/bin/python3 /opt/frameo-sync/app/scripts/server_preflight.py
+ExecStart=/opt/frameo-sync/venv/bin/frameo-sync --config /var/lib/frameo-sync/config.toml sync
+TimeoutStartSec=15min
+KillMode=control-group
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/frameo-sync
+PrivateTmp=true

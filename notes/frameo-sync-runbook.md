@@ -153,13 +153,13 @@ Loki: `{app="frameo-sync",environment="production"}`. Do not ship the regular
 Frameo journal: it contains private source IDs. Update exporter binding, scrape
 configuration, catalog, and ACLs together if the DHCP address changes.
 
-Current validation: 64 isolated tests pass on Mac and Linux. The real failed
+Initial monitoring validation: 64 isolated tests passed on Mac and Linux. The real failed
 scheduled run produced a sanitized Loki row, attention metric and firing alerts;
 CT 108 can scrape while another CT's request times out. CT 110 gets HTTP 403 on
-Loki queries. Normal sync still has 63 verified visible photos and zero unresolved
-operations. The operator expanded the source to 73; nine new downloads are being
-rejected as unsupported formats. The attention latch remains set pending resolution;
-the sync timer remains enabled and skips latched work. Do not remove the latch
+Loki queries. At monitoring activation, sync had 63 verified visible photos and zero unresolved
+operations. The operator expanded the source to 73; nine new downloads were rejected
+as unsupported formats. The attention latch was set and the timer skipped latched
+work until the Live Photo resolution below. Do not remove the latch
 just to make the dashboard green. One new file is cached, but no new upload was
 performed during monitoring setup. The initial incomplete-traversal case also
 revealed the collector stopping before two stable terminal observations when IDs
@@ -169,3 +169,32 @@ Operational unit copies here mirror the private application repo
 `429jbatty/frameo-sync`; application metrics/reporting code and its installer are
 owned by that repo. Runtime files were backed up under CT 108
 `/opt/monitoring/backups/frameo-20261202`. No credentials were copied to either repo.
+
+## Live Photo recovery: December 3, 2026
+
+The source now reconciles successfully: **73 managed visible / 73 desired**, zero
+unresolved operations. A separate service run verified 73 unchanged and zero
+uploads/shows/hides/errors. The attention marker was archived privately and the
+15-minute timer re-enabled. Original frame photos and Google Photos are preserved.
+
+Cause: Google downloads the affected Live Photos as single-item ZIPs with one
+HEIC still plus one MOV companion; pinned gp-sync rejects ZIPs. The application
+adapter now performs a bounded fresh exact-item download and accepts only a
+safe bundle with one validated still and at most one video. It retains the ZIP,
+converts the still to upright JPEG with capture metadata and sends only the still.
+Path traversal, symlinks, unexpected/ambiguous members, encryption and oversized
+or extreme-compression bundles remain blocked. No dependency source was patched.
+
+One upload's remote acknowledgment was durably recorded before an inventory
+verification read failed. That exact acknowledged ID was later verified visible
+and recovered without resending; no ID was inferred/adopted from an inventory
+delta. Frame list/info failures now get one read-only retry, and acknowledged
+changes get a bounded 20-second inventory verification window. Send/hide/show
+are never automatically replayed. The remaining five additions then completed.
+
+73 isolated tests passed on Mac and Linux, including archive security and EXIF,
+cache identity, delayed visibility, timeout preservation, read-only retries, and
+no duplicate sends. Private diagnostics remain outside both repos. Previous
+failed run rows stay in Grafana history; current metrics reflect healthy success.
+Application changes are owned by `429jbatty/frameo-sync`; no systemd or monitoring
+configuration changes were needed for this remedy.

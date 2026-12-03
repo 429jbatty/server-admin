@@ -1,0 +1,12 @@
+[Unit]
+Description=Restrict Frameo exporter TCP 9100 to monitoring CT 108
+Before=prometheus-node-exporter.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+ExecStart=/usr/sbin/nft -f /etc/frameo-metrics.nft
+ExecStop=/usr/sbin/nft delete table inet frameo_metrics
+
+[Install]
+WantedBy=multi-user.target

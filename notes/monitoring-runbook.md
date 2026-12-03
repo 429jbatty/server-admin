@@ -235,3 +235,21 @@ probe_ssl_earliest_cert_expiry
 ## Expansion Notes
 
 Keep the MVP simple until the basic metrics pipeline is stable. Later additions can include logs, Home Assistant long-term history, custom app exporters, astronomy/satellite dashboards, and richer alert routing. Do not add Loki, Promtail/Alloy, InfluxDB, or Alertmanager unless there is a specific expansion plan.
+
+## Frameo Sync
+
+The Homelab folder now includes [Frameo Sync](http://192.168.1.200:3000/d/frameo-sync/frameo-sync),
+UID `frameo-sync`, sourced from `monitoring/grafana/dashboards/frameo-sync.json`.
+Prometheus job `frameo-sync` scrapes `192.168.1.220:9100` every 30 seconds, restricted
+by CT 110's nftables ACL to CT 108. The exporter reads only numeric private-safe
+textfiles; the existing Loki service stores sanitized completed-run summaries.
+No photo IDs, filenames, URLs, identity material, browser data, or raw journals
+are sent. See [the Frameo runbook](frameo-sync-runbook.md#run-metrics-and-history)
+for metric semantics, permissions, alert rules, run-history retention and failures.
+
+Compose mounts `prometheus/frameo-alerts.yml`; `prometheus.yml` loads it via
+`rule_files`. Validate with promtool before recreating only Prometheus after mount
+changes. Dashboard provisioning keeps the Homelab provider and existing datasource
+UIDs; Grafana was restarted and the new UID/folder verified through its API.
+Existing dashboard checksums matched repo/runtime before deployment. Eight alert
+rules evaluate locally; no external notification destination is configured.

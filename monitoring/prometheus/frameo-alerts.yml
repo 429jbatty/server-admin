@@ -1,0 +1,45 @@
+groups:
+  - name: frameo-sync
+    rules:
+      - alert: FrameoAttentionRequired
+        expr: frameo_sync_attention_required{job="frameo-sync"} == 1
+        for: 1m
+        labels: {severity: warning, service: frameo-sync}
+        annotations:
+          summary: Frameo sync is paused for safe intervention
+          description: Inspect status and the private journal. Resolve the cause before clearing the attention latch.
+      - alert: FrameoNoRecentSuccess
+        expr: time() - frameo_sync_last_success_timestamp_seconds{job="frameo-sync"} > 2700
+        for: 2m
+        labels: {severity: warning, service: frameo-sync}
+        annotations: {summary: Frameo has no verified successful scheduled run in 45 minutes}
+      - alert: FrameoLatestRunFailed
+        expr: (frameo_sync_last_exit_code{job="frameo-sync"} > 0) and on(job,instance) (frameo_sync_running{job="frameo-sync"} == 0)
+        for: 1m
+        labels: {severity: warning, service: frameo-sync}
+        annotations: {summary: Latest Frameo scheduled attempt failed or was interrupted}
+      - alert: FrameoExporterUnreachable
+        expr: up{job="frameo-sync"} == 0 or absent(up{job="frameo-sync"})
+        for: 2m
+        labels: {severity: warning, service: frameo-sync}
+        annotations: {summary: Prometheus cannot scrape the Frameo container}
+      - alert: FrameoLowRootDisk
+        expr: node_filesystem_avail_bytes{job="frameo-sync",mountpoint="/",fstype!~"tmpfs|overlay"} < 2147483648
+        for: 5m
+        labels: {severity: warning, service: frameo-sync}
+        annotations: {summary: Frameo root disk has less than 2 GiB available}
+      - alert: FrameoMetricsStale
+        expr: time() - frameo_sync_metrics_refresh_timestamp_seconds{job="frameo-sync"} > 180 or absent(frameo_sync_metrics_refresh_timestamp_seconds{job="frameo-sync"}) or node_textfile_scrape_error{job="frameo-sync"} > 0
+        for: 2m
+        labels: {severity: warning, service: frameo-sync}
+        annotations: {summary: Frameo textfile monitoring is stale, missing, or malformed}
+      - alert: FrameoBrowserUnavailable
+        expr: frameo_sync_browser_ready{job="frameo-sync"} == 0
+        for: 5m
+        labels: {severity: warning, service: frameo-sync}
+        annotations: {summary: Frameo browser transport is unavailable, check the browser service}
+      - alert: FrameoHistoryDeliveryDelayed
+        expr: frameo_sync_history_pending_events{job="frameo-sync"} > 0
+        for: 10m
+        labels: {severity: warning, service: frameo-sync}
+        annotations: {summary: Sanitized Frameo run summaries are waiting for Loki delivery}

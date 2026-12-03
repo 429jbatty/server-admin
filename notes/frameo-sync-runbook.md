@@ -6,8 +6,8 @@ Last verified: 2026-12-02 CDT
 
 CT `110` (`frameo-sync`) reconciles one configured private Google Photos album
 with one explicitly paired Frameo frame. It is a background worker, not a
-LAN-facing web service, so it is intentionally absent from
-`homelab-services.yml` and the Home Assistant Homelab dashboard.
+LAN-facing web application. Its restricted metrics endpoint is listed in
+`homelab-services.yml` with `dashboard: false`; Home Assistant is unchanged.
 
 The container is an unprivileged Debian LXC with nesting enabled, 2 cores, 4
 GiB RAM, 1 GiB swap, and a 16 GiB `local-lvm` root disk. Its DHCP address was
@@ -97,3 +97,75 @@ Never commit Google credentials, private album URLs, browser profiles, cookies,
 Frameo pairing/identity files, the ownership database, cached media, or runtime
 logs. Document only paths, unit names, and placeholder configuration in this
 repository.
+
+## Run metrics and history
+
+Grafana: [Homelab / Frameo Sync](http://192.168.1.200:3000/d/frameo-sync/frameo-sync).
+The 19-panel dashboard uses Prometheus for health/count/resource trends and the
+existing `albumary-loki` datasource for sanitized exact run summaries. History
+starts with instrumentation activation; prior verified success/counts are seeded
+read-only from the existing DB without inventing historical attempts or rows.
+
+- CT 110 `prometheus-node-exporter` 1.9.0 binds `192.168.1.220:9100`.
+- `frameo-metrics-firewall.service` installs only its own nftables table; port
+  9100 is dropped for every source except CT 108 (`192.168.1.200`). No existing
+  firewall rules are flushed; the exporter requires this service before start.
+- App-owned scheduled entrypoint: `/opt/frameo-sync/app/scripts/server_observability.py`.
+  It runs the same CLI/safety checks and atomically records only allowlisted
+  numeric observations under private `/var/lib/frameo-sync/telemetry.json`.
+- Separate sanitized textfile: `/var/lib/frameo-sync-metrics/frameo.prom`, mode
+  640, directory 2750, group `frameo-metrics`. Exporter has access to this group,
+  but cannot read private app state, identity, profile, or config.
+- `frameo-metrics.timer` refreshes the attention latch and local browser transport
+  every minute, independently of paused/failed syncs. It never contacts Google
+  or the frame. Browser transport is not proof of Google authorization.
+- Sanitized run summaries use a bounded persistent outbox (256 events), with
+  three-second POST timeouts and independent retries to existing Loki. CT 109's
+  exact `/loki/api/v1/push` POST location permits CT 110; all query paths remain
+  forbidden to CT 110. Other clients' access is unchanged. Source snippet:
+  `frameo-sync/loki-push-location.conf`; installed inside the existing nginx server.
+- There are no photo IDs, filenames, album URLs, identity material, cookies,
+  exception messages, or raw journals in either exported format. No run ID label
+  is added. At least once delivery may duplicate a summary after an acknowledgment
+  crash. Loki retains production logs 30 days; Prometheus retains 30 days.
+- `monitoring/prometheus/frameo-alerts.yml` defines eight local alert rules:
+  attention, no success in 45 minutes, latest failure, unavailable scrape, root
+  disk below 2 GiB, stale/missing textfile, browser unavailable, history backlog.
+  `frameo-alerts.test.yml` covers firing/healthy cases with promtool. Alert state
+  appears in the dashboard/Prometheus; no email/push receiver or Alertmanager
+  was added. Choose a destination before configuring notifications.
+- CT CPU/RAM panels use Proxmox guest metrics for `lxc/110`, avoiding host-wide
+  LXC `/proc` ambiguity. Root free space comes from the exporter.
+
+Verification:
+
+```sh
+pct exec 108 -- curl -fsS http://192.168.1.220:9100/metrics
+pct exec 110 -- systemctl status frameo-metrics.timer prometheus-node-exporter
+pct exec 110 -- nft list table inet frameo_metrics
+pct exec 108 -- sh -c 'cd /opt/monitoring && docker compose exec -T prometheus promtool check config /etc/prometheus/prometheus.yml'
+```
+
+PromQL: `up{job="frameo-sync"}`, `frameo_sync_attention_required`,
+`frameo_sync_last_success_timestamp_seconds`, and
+`ALERTS{service="frameo-sync",alertstate="firing"}`.
+Loki: `{app="frameo-sync",environment="production"}`. Do not ship the regular
+Frameo journal: it contains private source IDs. Update exporter binding, scrape
+configuration, catalog, and ACLs together if the DHCP address changes.
+
+Current validation: 64 isolated tests pass on Mac and Linux. The real failed
+scheduled run produced a sanitized Loki row, attention metric and firing alerts;
+CT 108 can scrape while another CT's request times out. CT 110 gets HTTP 403 on
+Loki queries. Normal sync still has 63 verified visible photos and zero unresolved
+operations. The operator expanded the source to 73; nine new downloads are being
+rejected as unsupported formats. The attention latch remains set pending resolution;
+the sync timer remains enabled and skips latched work. Do not remove the latch
+just to make the dashboard green. One new file is cached, but no new upload was
+performed during monitoring setup. The initial incomplete-traversal case also
+revealed the collector stopping before two stable terminal observations when IDs
+were preloaded; the adapter now waits for both observations, with a regression test.
+
+Operational unit copies here mirror the private application repo
+`429jbatty/frameo-sync`; application metrics/reporting code and its installer are
+owned by that repo. Runtime files were backed up under CT 108
+`/opt/monitoring/backups/frameo-20261202`. No credentials were copied to either repo.

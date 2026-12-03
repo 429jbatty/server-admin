@@ -1,0 +1,19 @@
+[Unit]
+Description=Refresh private-safe Frameo metrics and deliver sanitized run summaries
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=frameosync
+Group=frameosync
+WorkingDirectory=/opt/frameo-sync/app
+Environment=FRAMEO_LOKI_PUSH_URL=http://192.168.1.201:3100/loki/api/v1/push
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+ExecStart=/opt/frameo-sync/venv/bin/python /opt/frameo-sync/app/scripts/server_observability.py refresh
+TimeoutStartSec=20
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/frameo-sync /var/lib/frameo-sync-metrics

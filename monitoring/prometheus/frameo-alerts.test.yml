@@ -1,0 +1,134 @@
+{
+  "rule_files": [
+    "frameo-alerts.yml"
+  ],
+  "evaluation_interval": "30s",
+  "tests": [
+    {
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "up{job=\"frameo-sync\",instance=\"192.168.1.220:9100\"}",
+          "values": "1+0x60"
+        },
+        {
+          "series": "frameo_sync_attention_required{job=\"frameo-sync\",instance=\"192.168.1.220:9100\"}",
+          "values": "1+0x60"
+        },
+        {
+          "series": "frameo_sync_last_exit_code{job=\"frameo-sync\",instance=\"192.168.1.220:9100\"}",
+          "values": "2+0x60"
+        },
+        {
+          "series": "frameo_sync_running{job=\"frameo-sync\",instance=\"192.168.1.220:9100\"}",
+          "values": "0+0x60"
+        },
+        {
+          "series": "frameo_sync_last_success_timestamp_seconds{job=\"frameo-sync\",instance=\"192.168.1.220:9100\"}",
+          "values": "0+0x60"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "5m",
+          "alertname": "FrameoAttentionRequired",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "frameo-sync",
+                "instance": "192.168.1.220:9100",
+                "service": "frameo-sync",
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "Frameo sync is paused for safe intervention",
+                "description": "Inspect status and the private journal. Resolve the cause before clearing the attention latch."
+              }
+            }
+          ]
+        },
+        {
+          "eval_time": "5m",
+          "alertname": "FrameoLatestRunFailed",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "frameo-sync",
+                "instance": "192.168.1.220:9100",
+                "service": "frameo-sync",
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "Latest Frameo scheduled attempt failed or was interrupted"
+              }
+            }
+          ]
+        },
+        {
+          "eval_time": "50m",
+          "alertname": "FrameoNoRecentSuccess",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "frameo-sync",
+                "instance": "192.168.1.220:9100",
+                "service": "frameo-sync",
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "Frameo has no verified successful scheduled run in 45 minutes"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "up{job=\"frameo-sync\",instance=\"192.168.1.220:9100\"}",
+          "values": "1+0x10"
+        },
+        {
+          "series": "frameo_sync_attention_required{job=\"frameo-sync\",instance=\"192.168.1.220:9100\"}",
+          "values": "0+0x10"
+        },
+        {
+          "series": "frameo_sync_last_exit_code{job=\"frameo-sync\",instance=\"192.168.1.220:9100\"}",
+          "values": "0+0x10"
+        },
+        {
+          "series": "frameo_sync_running{job=\"frameo-sync\",instance=\"192.168.1.220:9100\"}",
+          "values": "0+0x10"
+        },
+        {
+          "series": "frameo_sync_last_success_timestamp_seconds{job=\"frameo-sync\",instance=\"192.168.1.220:9100\"}",
+          "values": "0+60x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "5m",
+          "alertname": "FrameoAttentionRequired",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "5m",
+          "alertname": "FrameoLatestRunFailed",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "5m",
+          "alertname": "FrameoNoRecentSuccess",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "5m",
+          "alertname": "FrameoExporterUnreachable",
+          "exp_alerts": []
+        }
+      ]
+    }
+  ]
+}

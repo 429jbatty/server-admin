@@ -219,3 +219,16 @@ services:
     dashboard: false
     health_check: none
     description: Loki log storage restricted to Albumary, the central Grafana host, and authorized development clients.
+
+  - id: frameo_node_exporter
+    name: Frameo Sync Metrics
+    category: Monitoring
+    owner: CT 110
+    host: frameo-sync
+    ip: 192.168.1.220
+    port: 9100
+    url:
+    check_url:
+    dashboard: false
+    health_check: none
+    description: Private-safe metrics scraped only by CT 108; exact sanitized run summaries are stored in existing Loki.

@@ -10,3 +10,14 @@ CT `109` (`albumary-observability`, `192.168.1.201`) runs native Loki and nginx.
 - The `albumary-operations` dashboard is provisioned read-only from CT `108`'s `/opt/monitoring/grafana/albumary-dashboards/albumary-operations.json` into the `Albumary` folder. Update it from an Albumary checkout using `deploy/observability/update-dashboard.sh pve-nuc 108`; Grafana polls every 30 seconds. The script lives in the Albumary checkout and requires SSH access to the Proxmox host; it stores no credentials. Verify the dashboard and provisioning status in Grafana.
 - Configuration source, installation, updates, log queries, and validation: Albumary repository `deploy/observability/README.md`. Runtime endpoints, credentials, data, and state remain outside that repository.
 - No historical log backups are required; normal Proxmox guest backup policy may still include the container. Loki uses local disk and has no disk-full protection.
+
+## Sanitized Frameo run summaries
+
+Existing Loki is also used for Frameo run summaries under
+`{app="frameo-sync",environment="production"}` (30-day production retention).
+CT 110 (`192.168.1.220`) is allowed POST only on exact `/loki/api/v1/push` via
+`/etc/nginx/frameo-push-location.conf`, included by the existing server config.
+It is still denied Loki queries (HTTP 403 verified). Existing clients' query and
+push access is unchanged. Source snippet: `frameo-sync/loki-push-location.conf`.
+No full Frameo journal is collected; only allowlisted numeric summaries are sent.
+Grafana's existing `albumary-loki` UID is retained. See the Frameo runbook.

@@ -202,3 +202,13 @@ Verify with:
 ```bash
 grep -H . /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor
 ```
+
+### Frameo technical monitoring
+
+[Homelab / Frameo Sync](http://192.168.1.200:3000/d/frameo-sync/frameo-sync) shows
+scheduled run health, source/managed/visible counts, stage activity, exact sanitized
+run history, alerts and CT 110 resources. Sources: `monitoring/grafana/dashboards/frameo-sync.json`,
+`monitoring/prometheus/frameo-alerts.yml`, and `frameo-sync/` operational templates.
+See `notes/frameo-sync-runbook.md#run-metrics-and-history` for installation paths,
+ACLs, metric semantics, verification and the no-secrets boundary. Alerts currently
+have local state only; external notification routing is not configured.

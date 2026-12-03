@@ -210,3 +210,12 @@ This stack is documented and configured for lawful/public-domain/owned-media wor
 - On boot: enabled, startup order 85, 10 second delay.
 - Grafana: port 3000 (LAN and login); Loki: port 3100 (client IP allowlist). Both run natively with nginx.
 - See `notes/albumary-observability-runbook.md`.
+
+## Frameo monitoring endpoint
+
+CT 110 exposes node_exporter on `192.168.1.220:9100` exclusively to monitoring
+CT 108 (`192.168.1.200`) through a dedicated nftables port ACL. The application
+itself and browser remain unexposed. Prometheus job `frameo-sync`, eight local
+alert rules, and Grafana `Homelab / Frameo Sync` use private-safe numeric metrics;
+existing CT 109 Loki stores sanitized run summaries. See the Frameo runbook for
+source paths, permissions, retention and current attention state.

@@ -28,8 +28,9 @@ startup order.
   after boot, then 15 minutes after the prior run completes, with up to 30
   seconds of randomized delay.
 
-The sync service fails closed when `/var/lib/frameo-sync/needs-attention`
-exists. Do not delete that marker to resume automation; inspect the failure and
+Proven-safe transient failures retry on the normal schedule; unsafe, unknown,
+or authentication failures set `/var/lib/frameo-sync/needs-attention`. The sync
+service skips all external work while that marker exists. Do not delete that marker to resume automation; inspect the failure and
 validate state first.
 
 The non-secret systemd sources are tracked under `frameo-sync/systemd/`. The
@@ -198,3 +199,37 @@ no duplicate sends. Private diagnostics remain outside both repos. Previous
 failed run rows stay in Grafana history; current metrics reflect healthy success.
 Application changes are owned by `429jbatty/frameo-sync`; no systemd or monitoring
 configuration changes were needed for this remedy.
+
+## Scheduled retry policy: December 3, 2026
+
+The previous blanket pause-on-any-failure policy is superseded. At the operator's
+request, a failed frame read connection, incomplete stable-bottom traversal, or
+per-photo download/decode error may retry on the next normal 15-minute schedule
+when state/target are trusted and there are no unresolved operations. Each failed
+attempt stays in metrics and Loki; last-failed/no-recent-success alerts still apply.
+There is no immediate outer retry loop, automatic login, or replay of mutations.
+Hides remain deferred after failed additions, and incomplete source scans never
+change frame media.
+
+Google authentication, missing verified manage permission, identity/state errors,
+malformed/unknown results, removal guards, unresolved operations, timeout/kill and
+unclassified failures still pause for intervention. The app defaults to requiring
+attention and explicitly marks only eligible completed attempts `requires_attention=0`.
+The OnFailure handler matches systemd's `MONITOR_INVOCATION_ID` to that completed
+private telemetry record. Missing, stale/unmatched or corrupt records default to
+pause; an existing latch is never automatically removed. The unit now uses the
+application venv Python to load this policy. No raw error text is exported.
+
+The native Debian systemd 257 monitor environment was verified using isolated
+synthetic failing units and a private disposable fixture, without contacting
+Google or the frame: retryable failure did not latch; unsafe failure did latch.
+The 80-test suite covers an actual next-attempt recovery without manual reset,
+unknown send protection, typed traversal/connection failures and stale metadata.
+
+After the operator restored Google login, doctor and dry-run verified the same
+configured album, now containing 76 photos. The three new additions were uploaded
+and the managed visible set matched all 76. A separate no-op verified no duplicate
+uploads and zero unresolved operations; the schedule was restored. The temporary
+sign-in desktop/tunnel were closed while keeping the authorized browser running.
+Application policy source/tests and full status matrix are in the private
+`429jbatty/frameo-sync` repository, `docs/observability.md#scheduled-retry-policy`.

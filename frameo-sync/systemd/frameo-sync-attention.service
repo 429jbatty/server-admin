@@ -1,12 +1,12 @@
 [Unit]
-Description=Pause Frameo sync after a failed or blocked run
+Description=Pause only Frameo failures that require safe intervention
 
 [Service]
 Type=oneshot
 User=frameosync
 Group=frameosync
 UMask=0077
-ExecStart=/usr/bin/python3 /opt/frameo-sync/app/scripts/server_attention.py
+ExecStart=/opt/frameo-sync/venv/bin/python /opt/frameo-sync/app/scripts/server_attention.py
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true

@@ -233,3 +233,40 @@ uploads and zero unresolved operations; the schedule was restored. The temporary
 sign-in desktop/tunnel were closed while keeping the authorized browser running.
 Application policy source/tests and full status matrix are in the private
 `429jbatty/frameo-sync` repository, `docs/observability.md#scheduled-retry-policy`.
+
+## December 7 authentication recurrence and frame response outage
+
+The worker successfully verified 75 desired/visible photos at December 4 00:10
+CST, then Google required sign-in at 00:26 CST. The authentication latch correctly
+skipped subsequent scheduled work. Browser service restart count remained zero;
+the browser had stayed running since December 2. The exact reason for loss of
+Google authentication is not established. Do not claim the session lifetime issue
+was fixed by the previous short no-op checks. The operator reaffirmed that the
+existing Google Photos album is the required source; a maintained server folder
+is not an equivalent substitute. No sharing settings were changed.
+
+After the operator signed in on December 7, an authenticated source-only scan
+verified 75 items. Auth-cookie metadata showed persistent 365–400 day expiries
+and cookies present on disk. This does not support asserting a proven 12-hour
+configured expiry. The app now stores bounded private metadata at
+`/var/lib/frameo-sync/cache/.auth-health.json` (600, latest 256 observations):
+time, ready/account/album flags, cookie counts and expiry bounds only. There are
+no cookie values/names/domains, account identifiers or URLs. This file is never
+exported to Prometheus or Loki. Diagnostics cannot change login or sync behavior.
+Source implementation/tests are in the Frameo application repo; 82 isolated
+tests pass on Mac/Linux. This is evidence collection, not a proven auth remedy.
+
+Separately, local and automatic frame-info requests timed out waiting for the
+frame's information response, including a single isolated probe after the older
+read-only doctor probe ended. No frame mutation was issued during that diagnosis.
+The operator was asked to restart the frame normally and confirm Wi-Fi, never to
+factory-reset, remove pairing or replace ownership. There are 76 historical media
+records and zero unresolved operations; 75 visible was the last verified state.
+
+The specific December 4 authentication latch was archived only after fresh
+positive album evidence, dependency/target/state validation and confirmation of
+zero unresolved operations. Safe scheduled frame retries were re-enabled; until
+the frame responds, do not mark delivery healthy or advance last-success metrics.
+The temporary login desktop/tunnel were closed while the native browser remains
+running. Preserve failed history and existing no-recent-success alerts. Full
+incident/architecture constraints: app repo `docs/reliability.md`.

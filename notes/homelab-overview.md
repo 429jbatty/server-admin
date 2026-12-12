@@ -13,6 +13,7 @@ This repo is the canonical documentation home for the Proxmox home server. Use i
 - Stale Jellyfin candidate: CT `103`; do not rely on it unless explicitly asked.
 - Active Jellyfin: CT `104`, LAN `192.168.1.219:8096`.
 - Albumary: CT `105`, app directory `/opt/spotify_tracker`, SQLite database `/opt/spotify_tracker/data/spotify_tracker.sqlite`.
+- Albumary production has an `albumary-deploy` SSH account with a root-managed authorized key using OpenSSH `restrict` (including no forwarding or PTY). It has no sudo privileges; deployment helpers are not installed. Keep private keys outside Git.
 - Albumary CD test environment: CT `111`, DHCP address observed `192.168.1.221`; see `notes/albumary-test-runbook.md`.
 - Media stack: CT `106`, LAN `192.168.1.197`, Docker Compose host for Jellyseerr, Radarr, Sonarr, Prowlarr, qBittorrent, FileBrowser Quantum, Bazarr, FlareSolverr, and Gluetun.
 - Remote access: CT `107`, LAN `192.168.1.198`, Tailscale subnet router for `192.168.1.0/24`.

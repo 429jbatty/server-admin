@@ -6,8 +6,11 @@ The manual bootstrap on 2026-12-12 deployed commit
 revision `0006`. API health, frontend response, SQLite integrity and foreign
 keys passed after deployment. The worker is scheduled by the existing timer.
 The `albumary-deploy` account has a root-managed SSH authorized key with
-OpenSSH `restrict`; it permits non-PTY commands and blocks forwarding. Its
-private key stays outside this repository. The automated production workflow
+OpenSSH `restrict`; it permits non-PTY commands and blocks forwarding. The
+dedicated, unencrypted private key is root-only on `pve-nuc` at
+`/root/.ssh/albumary-deploy-prod`; its public key is available at
+`/usr/local/share/albumary-deploy-prod.pub` on the host. Keep private keys
+outside this repository. The automated production workflow
 has not been enabled or run as part of the server preparation.
 
 The reviewed sources are `deploy/privileged-deploy-entrypoint.sh` and

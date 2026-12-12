@@ -59,6 +59,11 @@ The backup script uses SQLite's `.backup` command inside CT `105`, verifies the 
 
 Albumary database-only backups are kept for 30 days by default. These backups make single-service recovery easier, but they live on the same USB disk as the Proxmox guest backups and are not a separate off-machine disaster backup.
 
+The 2026-12-12 Albumary production bootstrap has a separate private recovery
+bundle under `/mnt/proxmox-usb-backup/albumary-deploy-20261212.ENPt5xMv/`.
+It preserves the pre-upgrade `0005` database and matching application artifacts;
+see `notes/albumary-production-deploy-runbook.md`. It is not off-host storage.
+
 FileBrowser Quantum in CT `106` exposes the Proxmox guest backup archives:
 
 - Proxmox guest backup archives from `/mnt/proxmox-usb-backup/dump`, mounted read-only at `/backups/guest-dumps`.

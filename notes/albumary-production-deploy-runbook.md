@@ -1,6 +1,10 @@
 # Albumary production deployment access
 
 CT `105` contains the existing Albumary checkout at `/opt/spotify_tracker`.
+The manual bootstrap on 2026-12-12 deployed commit
+`55eb684b72aa0a827739d0237935ecfe77f6e6ae` on `main` and upgraded SQLite to
+revision `0006`. API health, frontend response, SQLite integrity and foreign
+keys passed after deployment. The worker is scheduled by the existing timer.
 The `albumary-deploy` account has a root-managed SSH authorized key with
 OpenSSH `restrict`; it permits non-PTY commands and blocks forwarding. Its
 private key stays outside this repository. The automated production workflow
@@ -34,3 +38,12 @@ fresh backup, and retain matching code and frontend for recovery. Revision
 matching database and code, not just a Git checkout. Backups contain sensitive
 data and belong in private storage, never Git. Review GitHub environment and
 Tailscale access restrictions before any automated deployment.
+
+The private pre-bootstrap recovery bundle is on `pve-nuc` at
+`/mnt/proxmox-usb-backup/albumary-deploy-20261212.ENPt5xMv/`. It contains the
+verified `0005` SQLite backup, the prior commit and code archive, matching
+environment, Python environment, frontend, artwork and listening checkpoint.
+The artwork restore check compared all 7,724 files with the source checksums.
+This is not an off-host backup. During the manual deployment, artwork
+maintenance reported seven unreadable images; investigate separately. The
+frontend install reported dependency audit findings; review separately.

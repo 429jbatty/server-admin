@@ -13,9 +13,11 @@ binary archive with its published SHA-256 checksum verified. The empty SQLite
 database is `/opt/spotify_tracker/data/spotify_tracker.sqlite`; it has no
 schema or application data. No production credentials or database were copied.
 
-The guest is a base environment only: the Albumary checkout, application
-dependencies, API and worker units, deployment account, SSH authorization, and
-GitHub Actions/Tailscale deployment access are not yet configured. Install and
+Root SSH access is enabled for the user's authorized public key in
+`/root/.ssh/authorized_keys`. Keep private keys outside this repository. The
+guest is a base environment only: the Albumary checkout, application
+dependencies, API and worker units, deployment account, and GitHub
+Actions/Tailscale deployment access are not yet configured. Install and
 configure these with test-only settings and credentials before running the CD
 pipeline. Do not point this guest at production databases or integrations.
 

@@ -15,6 +15,7 @@ Do not store secrets here. Use placeholders, `.example` files, and pointer docs 
 - Frameo sync runbook: `notes/frameo-sync-runbook.md`
 - Backup and restore runbook: `notes/homelab-backup-runbook.md`
 - Albumary CD test guest: `notes/albumary-test-runbook.md`
+- Albumary production deployment: `notes/albumary-production-deploy-runbook.md`
 - Secret pointer checklist: `notes/media-stack-credentials.md`
 
 ## Source Of Truth

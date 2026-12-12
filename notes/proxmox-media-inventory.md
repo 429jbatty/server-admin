@@ -49,6 +49,7 @@ Last updated: 2026-06-14 11:12 CDT
 | 108 | LXC | `monitoring` | running | Grafana, Prometheus, Uptime Kuma, and Proxmox exporter, IP `192.168.1.200` |
 | 109 | LXC | `albumary-observability` | running | Loki log-storage target, IP `192.168.1.201` |
 | 110 | LXC | `frameo-sync` | running | Google Photos-to-Frameo reconciliation worker; DHCP address currently `192.168.1.220`; no LAN-facing application port |
+| 111 | LXC | `albumary-test` | running | Debian 12 CD test guest; DHCP address observed `192.168.1.221`; see `notes/albumary-test-runbook.md` |
 
 Startup order for active guests:
 

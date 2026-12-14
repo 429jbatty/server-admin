@@ -1,0 +1,8 @@
+[Unit]
+Description=Publish Albumary product report from CT 105 to Grafana in CT 108
+After=pve-guests.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/albumary-product-report
+TimeoutStartSec=5min

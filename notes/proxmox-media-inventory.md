@@ -133,6 +133,8 @@ boots; see `notes/frameo-sync-runbook.md`.
 
 ## Monitoring Target
 
+The host albumary-product-report.timer transfers a derived report from CT 105 to CT 108 for the Albumary Product analytics dashboard. See [the monitoring runbook](monitoring-runbook.md#albumary-product-analytics).
+
 - Container ID: CT `108`
 - Hostname: `monitoring`
 - LAN IP: `192.168.1.200`

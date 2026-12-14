@@ -214,3 +214,7 @@ run history, alerts and CT 110 resources. Sources: `monitoring/grafana/dashboard
 See `notes/frameo-sync-runbook.md#run-metrics-and-history` for installation paths,
 ACLs, metric semantics, verification and the no-secrets boundary. Alerts currently
 have local state only; external notification routing is not configured.
+
+Albumary product analytics uses the host's `albumary-product-report.timer`
+to refresh a private Grafana snapshot every 15 minutes. See
+[the monitoring runbook](notes/monitoring-runbook.md#albumary-product-analytics).

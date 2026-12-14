@@ -1,0 +1,9 @@
+[Unit]
+Description=Refresh the Albumary product report every 15 minutes
+
+[Timer]
+OnCalendar=*-*-* *:04,19,34,49:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

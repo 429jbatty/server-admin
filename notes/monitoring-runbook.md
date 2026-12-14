@@ -253,3 +253,45 @@ changes. Dashboard provisioning keeps the Homelab provider and existing datasour
 UIDs; Grafana was restarted and the new UID/folder verified through its API.
 Existing dashboard checksums matched repo/runtime before deployment. Eight alert
 rules evaluate locally; no external notification destination is configured.
+
+## Albumary product analytics
+
+Open the Albumary folder in CT 108 Grafana. Product analytics uses the
+`albumary-product` datasource and dashboard UID. Operations continues to use Loki.
+The app repository owns the dashboard JSON, export.py and report.sql.
+The existing Albumary bind mount exposes product.sqlite read-only to Grafana.
+Only trusted Grafana users should have query access. The report contains
+timestamps, browser numbers and acquisition labels. Keep it out of Git.
+
+On pve-nuc install from /root/server-admin:
+
+```bash
+install -m755 scripts/albumary-product-report.sh /usr/local/sbin/albumary-product-report
+install -m644 systemd/albumary-product-report.{service,timer} /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now albumary-product-report.timer
+systemctl start albumary-product-report.service
+systemctl list-timers albumary-product-report.timer
+journalctl -u albumary-product-report.service -n 10
+```
+
+At minutes 04, 19, 34 and 49 the host runs the deployed exporter as jacob
+in CT 105, excluding operator account 1. It streams the derived report through
+a private temporary directory in /run using pct. CT 108 validates the checksum,
+SQLite integrity, table names and example flag before replacing the file.
+No additional SSH keys or ports are needed. A failed run keeps the last report.
+Before the first deployment, revision 0006 with no exporter logs a waiting
+message. Grafana was initialized with an empty report. After deployment check
+that the UTC timestamp advances and that an owner view from an included
+account is recorded in the application database.
+
+For a rebuild, run the service after deploying the app. In CT 108 install
+`docker exec grafana grafana cli plugins install frser-sqlite-datasource 4.1.3`
+if missing. Copy monitoring/grafana/provisioning/datasources/albumary-product.yml
+to /opt/monitoring/grafana/provisioning/datasources/ and the app repository's
+deploy/observability/grafana/dashboards/albumary-product.json to
+/opt/monitoring/grafana/albumary-dashboards/. Restart Grafana for datasource
+changes. Verify datasource health and the dashboard in the Albumary folder.
+For rollback disable the timer with `systemctl disable --now albumary-product-report.timer`
+on pve-nuc. The last snapshot remains readable. The dashboard provider retains
+database copies if files are removed.

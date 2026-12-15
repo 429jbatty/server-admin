@@ -314,3 +314,33 @@ full source reconciliation or mark the pipeline healthy before that completes.
 After login, test a normal browser-service restart as part of investigating the
 separate session-persistence problem, then doctor/dry-run/applied no-op and restore
 the timer. Full detail: app repo `docs/reliability.md`.
+
+## December 15 catch-up and authentication-test qualification
+
+After interactive login, doctor verified frame management/inventory and the
+intended authenticated album. The catch-up dry run downloaded new photos until
+98 exact-ID cache mappings existed. Browser memory approached the 3 GiB limit;
+only the read-only dry-run process was interrupted with SIGINT, retaining cached
+files. No frame send/hide/show or delivery mapping occurred in that dry run.
+
+A normal CDP browser close persisted 21 SID-family cookie rows, but Google required
+sign-in after restart. This does not isolate restart as the cause, because the
+last positive auth evidence was before a long download batch. Do not describe it
+as a conclusive browser-restart regression until authenticated state is compared
+immediately before shutdown and restored cookies are inspected on a blank page
+before Google navigation. Cookie values/digests must not be printed or saved.
+
+Uncached downloads now use worker-created temporary tabs and close them on both
+success and failure, restoring the original album tab and preserving all existing
+user tabs. Cache hits do not open tabs. 90 isolated tests pass on Mac and Linux,
+including ownership/cleanup and unchanged archive/cache behaviors. This bounds
+photo-page lifetime; sustained browser memory and auth behavior still need live
+validation. Application source and incident detail are in the Frameo repo.
+
+The operator reported previously selecting the existing account without password.
+A diagnostic found one remembered account and no initial credential input;
+selecting that single account reached a visible Google password challenge, so no
+further authentication was automated. The private login view was reopened and
+the operator was asked to complete Google's prompt. Timer remains stopped while
+interactive auth/controlled validation is pending. Frame state is unchanged;
+Google album remains the required source, with no sharing/security setting changes.

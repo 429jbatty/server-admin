@@ -270,3 +270,47 @@ the frame responds, do not mark delivery healthy or advance last-success metrics
 The temporary login desktop/tunnel were closed while the native browser remains
 running. Preserve failed history and existing no-recent-success alerts. Full
 incident/architecture constraints: app repo `docs/reliability.md`.
+
+## December 15: confirmed protocol compatibility and discovery fixes
+
+Restarting the frame did not resolve the old client's information timeout.
+Upstream PR 5 (merged December 8) accepts incoming Frameo reply prefix 20 while
+retaining legacy prefix 18 on send. The previous pin rejected those replies and
+waited for information until timeout. Thus the earlier "frame unresponsive"
+diagnosis was incomplete: this was a client/firmware compatibility problem.
+Reference: https://github.com/borje/unframeo/pull/5.
+
+A clean unchanged prefix-fix candidate restored view/manage information and
+listing using the existing pairing. Subsequent tests exposed a separate repeated
+mDNS issue (`no matching service answered`) and a closed relay connection.
+The final tested pin is `e4c5f73311a9573c39495d47114bcf559c433c3b`, also containing
+upstream's direct-address option. The app now learns a local endpoint only from
+strictly parsed information with verified manage/view permission, retains it
+only for that run and uses direct local connections thereafter. Every connection
+still authenticates the configured paired peer key; IP is never identity.
+
+An expired routing hint is discarded only on failed reads; rediscovery gets one
+bounded retry and an initial five-second discovery window. No send/hide/show is
+replayed. Relay-only configuration does not use the hint. No IP is persisted or
+published, pairing/ownership is unchanged, and no image deletion/reset occurred.
+The candidate produced three identical full inventories; the installed app
+then passed dependency/target checks and two consecutive stable inventories:
+76 stored, 75 visible, zero unresolved operations.
+
+Upstream's complete default Go suite passed as the non-root service account on
+Linux and on Mac. The first root-run candidate suite failed its mode-000 file
+permission test because root can read that file; it was rerun under the actual
+non-root identity without weakening any test. All 88 application tests passed,
+including pin enforcement, per-instance hint scope, failed-read rediscovery and
+no mutation retries. Mac remains a guarded standby. Source/default installers
+and runtime pin are aligned in the private Frameo application repository.
+
+Google separately requested interactive authentication on December 15. The
+private sign-in view was prepared with the current CT init PID (which changed
+after a container restart); do not reuse the old /proc PID in SSH tunnel examples.
+The sync timer is stopped during interactive login/controlled validation so it
+cannot navigate the same browser while the operator authenticates. Do not claim
+full source reconciliation or mark the pipeline healthy before that completes.
+After login, test a normal browser-service restart as part of investigating the
+separate session-persistence problem, then doctor/dry-run/applied no-op and restore
+the timer. Full detail: app repo `docs/reliability.md`.

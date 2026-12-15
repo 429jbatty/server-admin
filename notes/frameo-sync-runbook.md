@@ -344,3 +344,30 @@ further authentication was automated. The private login view was reopened and
 the operator was asked to complete Google's prompt. Timer remains stopped while
 interactive auth/controlled validation is pending. Frame state is unchanged;
 Google album remains the required source, with no sharing/security setting changes.
+
+## December 15 isolated restart logout and browser policy
+
+A fresh controlled check verified nine auth cookies and an authenticated album
+immediately before normal shutdown. Detaching/reattaching automation retained
+them; restarting to about:blank restored none, and Google then required sign-in.
+No downloads intervened. Only cookie counts/equality were recorded; values and
+digests remained in RAM and were never logged or saved. Chromium recorded account-
+reconciliation logout activity, without a cookie-load/decryption error histogram.
+This narrows the next test to browser account handling; it does not prove all
+historical outages had this cause.
+
+CT 110 now has root-owned mode-644 policy
+`/etc/chromium/policies/managed/frameo-web-signin.json` with `BrowserSignin: 0`.
+The private application repo includes the template and dedicated app installer.
+After normal browser restart, chrome://policy confirms mandatory machine value 0,
+status OK; the effective browser sign-in preference is false. The supported
+policy disables browser-profile sign-in while retaining Google website sign-in.
+It affects this dedicated CT only; no account security or sandbox settings
+changed. No cookie replay or automated credential entry was used.
+
+The operator was asked to sign in once more using the existing SSH-only viewer.
+A controlled restart test with this policy is pending. The sync timer remains
+stopped; no photo mutations occurred during this investigation. Do not call the
+pipeline healthy, clear attention, or resume schedules until authenticated source
+checks and reconciliation pass. Keep the browser running after closing only the
+temporary viewer. Long-term session survival remains unproven.
